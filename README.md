@@ -1,6 +1,6 @@
 # SolBacktest Lab — Solana Strategy & Risk Simulator
 
-**Live demo:** _add deployed URL here_
+Live demo: https://rennd9.github.io/solbacktest-lab/
 
 Backtest three classic strategies — **buy & hold**, **DCA**, and a long/flat
 **moving-average crossover** — on live CoinGecko price history for
