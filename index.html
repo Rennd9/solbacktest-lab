@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SolBacktest Lab — Solana Strategy &amp; Risk Simulator</title>
+<meta name="description" content="Backtest MA-crossover, DCA and buy-and-hold strategies on live CoinGecko history for Solana-ecosystem tokens, with fees, slippage, drawdown and honest risk warnings. Simulation only — no trading, no wallet.">
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <img src="assets/logo.svg" alt="SolBacktest Lab logo" width="52" height="52">
+  <div>
+    <h1>SolBacktest Lab</h1>
+    <p class="sub">Solana strategy &amp; risk simulator on live CoinGecko history</p>
+  </div>
+</header>
+
+<div class="warn" role="note">
+  <strong>Simulation only.</strong> No real trading, no wallet connection, no signing, no seed phrase.
+  Backtests use past prices — <strong>past performance does not guarantee future results</strong>, and a
+  strategy that won in this window can lose money in the next one. This is an education/research tool, not financial advice.
+</div>
+
+<section class="panel controls" aria-label="Backtest settings">
+  <label>Token (Solana ecosystem, by 24h volume)
+    <select id="token"><option value="solana">SOL — Solana</option></select>
+  </label>
+  <label>Period
+    <select id="days">
+      <option value="30">30 days</option>
+      <option value="90" selected>90 days</option>
+      <option value="180">180 days</option>
+      <option value="365">365 days</option>
+    </select>
+  </label>
+  <label>Capital (USD)
+    <input id="capital" type="number" min="10" step="10" value="1000">
+  </label>
+  <label>Fee per trade (bps)
+    <input id="fee" type="number" min="0" max="500" step="1" value="25">
+  </label>
+  <label>Slippage per trade (bps)
+    <input id="slippage" type="number" min="0" max="500" step="1" value="30">
+  </label>
+  <label>Fast MA (days)
+    <input id="fast" type="number" min="2" max="60" step="1" value="7">
+  </label>
+  <label>Slow MA (days)
+    <input id="slow" type="number" min="3" max="120" step="1" value="21">
+  </label>
+  <label>DCA interval (days)
+    <input id="dcaEvery" type="number" min="1" max="30" step="1" value="7">
+  </label>
+  <button id="run" type="button">Run backtest</button>
+  <p id="status" class="status" aria-live="polite">Loading token list…</p>
+</section>
+
+<section class="panel" aria-label="Equity curves">
+  <h2>Equity curves <span id="chartMeta" class="meta"></span></h2>
+  <canvas id="chart" width="1100" height="420" aria-label="Equity curve chart comparing buy and hold, DCA, and MA crossover"></canvas>
+  <ul class="legend">
+    <li><span class="sw hold"></span>Buy &amp; hold</li>
+    <li><span class="sw dca"></span>DCA</li>
+    <li><span class="sw ma"></span>MA crossover (long/flat)</li>
+  </ul>
+</section>
+
+<section class="panel" aria-label="Strategy metrics">
+  <h2>Risk &amp; return metrics</h2>
+  <div class="tablewrap"><table id="metrics">
+    <thead><tr><th>Strategy</th><th>Final value</th><th>Return</th><th>Annualized*</th>
+    <th>Max drawdown</th><th>Volatility (ann.)</th><th>Sharpe*</th><th>Trades</th><th>Win rate</th></tr></thead>
+    <tbody><tr><td colspan="9">Run a backtest to see metrics.</td></tr></tbody>
+  </table></div>
+  <p class="meta">* Annualized return is only shown for windows of 30+ days and simply scales the window result — it is not a forecast.
+  Sharpe uses daily equity returns with a 0% risk-free rate. Win rate counts closed MA-crossover trades only.</p>
+</section>
+
+<section class="panel" aria-label="MA crossover trade log">
+  <h2>MA crossover trade log</h2>
+  <div class="tablewrap"><table id="trades">
+    <thead><tr><th>Date (UTC)</th><th>Side</th><th>Price</th><th>Amount</th><th>Closed P&amp;L</th></tr></thead>
+    <tbody><tr><td colspan="5">No trades yet.</td></tr></tbody>
+  </table></div>
+</section>
+
+<section class="panel" aria-label="Methodology and limitations">
+  <h2>Methodology &amp; limitations</h2>
+  <ul>
+    <li>Data: CoinGecko <code>/coins/markets?category=solana-ecosystem</code> for the token list and
+      <code>/coins/{id}/market_chart</code> for price history, fetched live in your browser (keyless, so rate limits can apply — errors are shown, never replaced with invented data).</li>
+    <li>History is resampled to one close per UTC day. Keyless CoinGecko granularity is hourly up to 90 days and daily beyond that, so daily closes are the honest common denominator.</li>
+    <li>MA crossover is long/flat: buy when the fast MA crosses above the slow MA, sell to cash on the cross down. Signals fill at that day's close — a simplification; real fills differ.</li>
+    <li>Fee + slippage (in basis points, 100 bps = 1%) are charged on every buy and sell, including DCA buys and the initial buy-and-hold purchase.</li>
+    <li>DCA splits capital into equal buys at the chosen interval; uninvested cash counts in the equity curve, which flatters its drawdown early in the window.</li>
+    <li>Not modelled: taxes, funding, spreads beyond your slippage setting, liquidity depth, delisting/liquidity rugs, or survivorship bias in the token list. Small-cap Solana tokens can go to zero.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>Market data by <a href="https://www.coingecko.com" rel="noopener">CoinGecko</a>. Built for the Superteam Long Tail hackathon (Trading &amp; Financial Markets track). Simulation only — not financial advice.</p>
+</footer>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
